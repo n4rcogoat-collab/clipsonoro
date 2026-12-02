@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Clip Sonoro</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1410"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#0b1410;--card:#13201a;--tx:#ecf6f0;--mut:#8fa89b;--bd:#233429;--ac:#25d366;--chip:#1a2b22;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f1f5f3;--card:#fff;--tx:#0e1a14;--mut:#667a70;--bd:#dde6e1;--chip:#e9f2ed;color-scheme:light}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background-color:var(--bg);color:var(--tx);font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.app{max-width:480px;margin:0 auto;padding:14px 14px 110px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:12px}.logo{width:40px;height:40px;border-radius:12px;background:var(--ac);display:grid;place-items:center;font-size:21px}
+h1{font-size:18px;margin:0}header p{margin:0;font-size:12px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:14px;margin-bottom:12px}
+.card h2{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+.drop{display:block;border:2px dashed var(--ac);border-radius:18px;padding:44px 14px;text-align:center;cursor:pointer;background:var(--chip)}
+.drop b{display:block;font-size:17px;margin:6px 0 2px}.drop span{font-size:12px;color:var(--mut)}.big{font-size:40px}
+.stagebox{background:#000;border-radius:14px;display:grid;place-items:center;padding:8px;min-height:200px}
+canvas#c{max-width:100%;max-height:50vh;border-radius:8px;background:#111}
+#v{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.btn{border:0;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer;background:var(--chip);color:var(--tx)}
+.btn.s{padding:5px 11px;font-size:12px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chip{flex:none;border:2px solid transparent;background:var(--chip);color:var(--tx);border-radius:12px;padding:9px 13px;font-size:13px;font-weight:600;cursor:pointer}
+.chip.on{border-color:var(--ac)}
+.time{font-variant-numeric:tabular-nums;font-size:12px;color:var(--mut)}
+.trim{position:relative;height:44px;margin:8px 0 2px}
+.track{position:absolute;left:0;right:0;top:18px;height:8px;border-radius:4px;background:var(--bd)}
+.sel{position:absolute;top:18px;height:8px;background:var(--ac);border-radius:4px}
+.trim input{position:absolute;left:0;width:100%;top:8px;margin:0;height:28px;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.trim input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:24px;height:34px;border-radius:8px;background:#fff;border:3px solid var(--ac)}
+.trim input::-moz-range-thumb{pointer-events:auto;width:18px;height:28px;border-radius:8px;background:#fff;border:3px solid var(--ac)}
+.tl{position:relative;height:50px;margin:8px 4px;touch-action:none;background:var(--bd);border-radius:10px}.tl .sel{top:0;height:100%;border-radius:8px;background:rgba(37,211,102,.3);border:2px solid var(--ac)}.tl .h{position:absolute;top:-5px;bottom:-5px;width:20px;margin-left:-10px;background:var(--ac);border-radius:7px}.tl .ph{position:absolute;top:0;bottom:0;width:2px;background:#fff;pointer-events:none}
+.wave{position:relative;height:64px;border-radius:12px;background:var(--chip);overflow:hidden}
+.wave canvas{width:100%;height:100%;display:block}
+.wave .dim{position:absolute;top:0;bottom:0;background:rgba(0,0,0,.45)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.snd{border:2px solid transparent;background:var(--chip);color:var(--tx);border-radius:14px;padding:10px 2px;font-size:11px;cursor:pointer}
+.snd i{display:block;font-style:normal;font-size:22px;margin-bottom:2px}.snd.on{border-color:var(--ac)}
+label.sl{display:flex;justify-content:space-between;font-size:13px;margin:10px 0 2px}
+input.v{width:100%;accent-color:var(--ac)}
+.sw{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:8px 0}.sw input{width:20px;height:20px;accent-color:var(--ac)}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--bd);z-index:5}
+.bar>div{max-width:480px;margin:0 auto}
+.send{width:100%;border:0;border-radius:16px;padding:16px;font-size:17px;font-weight:700;background:var(--ac);color:#052e16;cursor:pointer}
+.send:disabled{opacity:.6}
+.prog{height:6px;border-radius:3px;background:var(--bd);overflow:hidden;margin-bottom:8px;display:none}.prog div{height:100%;width:0;background:var(--ac)}
+.hint{font-size:12px;color:var(--mut);margin:6px 0 0;text-align:center;line-height:1.35}
+.hide{display:none!important}
+</style></head><body>
+<div class="app">
+<header><div class="logo">🎬</div><div><h1>Clip Sonoro</h1><p>Videos con audio para WhatsApp</p></div></header>
+
+<div class="card" id="pick"><h2>Video</h2>
+<div class="drop" style="position:relative"><div class="big">📁</div><b>Elegir video de la galería</b><span>Toca para seleccionar</span><input id="file" type="file" accept="video/*" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:0"></div><p class="hint" id="perr"></p></div>
+
+<div id="editor" class="hide">
+<div class="card"><h2><span>Vista previa</span><button class="btn s" id="change">Cambiar video</button></h2>
+<div class="stagebox"><canvas id="c"></canvas></div><video id="v" playsinline></video>
+<div class="row" style="margin-top:10px"><button class="btn" id="play">▶ Reproducir</button><span class="time" id="cur">0:00</span></div></div>
+
+<div class="card"><h2>Tamaño del video</h2>
+<div class="chips" id="ratios"></div>
+<label class="sl"><span>Zoom</span><span id="zt">100%</span></label><input class="v" type="range" id="zoom" min="100" max="300" value="100">
+<label class="sl"><span>Mover horizontal</span></label><input class="v" type="range" id="px" min="-100" max="100" value="0">
+<label class="sl"><span>Mover vertical</span></label><input class="v" type="range" id="py" min="-100" max="100" value="0"></div>
+
+<div class="card"><h2><span>Recortar video</span><span id="dur">0:00</span></h2>
+<div class="tl" id="tl"><div class="sel" id="sel"></div><div class="h" id="ha"></div><div class="h" id="hb"></div><div class="ph" id="ph"></div></div><input type="hidden" id="a" value="0"><input type="hidden" id="b" value="1000">
+<input class="v" type="range" id="scrub" min="0" max="1000" value="0">
+<div class="row" style="margin:6px 0"><button class="btn s" id="cutA">✂ Inicio aquí</button><button class="btn s" id="cutB">✂ Fin aquí</button><button class="btn s" id="rst">Restablecer</button></div>
+<div class="row"><span class="time" id="ta"></span><span class="time" id="tb"></span></div></div>
+
+<div class="card"><h2>Sonido</h2><div class="grid" id="sounds"></div>
+<label class="btn" style="display:block;text-align:center;margin-top:8px;cursor:pointer">🎵 Subir mi audio<input id="aud" type="file" accept="audio/*" class="hide"></label>
+<div id="audioEd" class="hide"><label class="sl"><span>Recortar sonido</span><span id="st">0:00</span></label>
+<div class="wave"><canvas id="w"></canvas><div class="dim" id="d1" style="left:0"></div><div class="dim" id="d2" style="right:0"></div></div>
+<div class="trim"><div class="track"></div><div class="sel" id="ssel"></div><input type="range" id="sa" min="0" max="1000" value="0"><input type="range" id="sb" min="0" max="1000" value="1000"></div>
+<button class="btn s" id="tryS">▶ Escuchar sonido</button></div>
+<label class="sl"><span>Volumen del sonido</span><span id="v2t">80%</span></label><input class="v" type="range" id="v2" min="0" max="100" value="80">
+<label class="sl"><span>Volumen del video</span><span id="v1t">100%</span></label><input class="v" type="range" id="v1" min="0" max="100" value="100">
+<div class="sw"><span>Repetir sonido</span><input type="checkbox" id="loop"></div>
+</div>
+</div></div>
+
+<div class="bar hide" id="bar"><div><div class="prog" id="prog"><div id="pb"></div></div>
+<input id="num" type="tel" placeholder="Número con código (opcional)" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);margin-bottom:8px"><button class="send" id="send">📲 Compartir en WhatsApp</button>
+<p class="hint" id="msg">Se crea el video con tu audio y eliges WhatsApp en el menú.</p></div></div>
+
+<script>
+window.onerror=m=>{const x=document.getElementById('perr');if(x)x.textContent='Error: '+m};const $=i=>document.getElementById(i),v=$('v'),cv=$('c'),g=cv.getContext('2d');
+let ctx,vSrc,vGain,sGain,dest,url,dur=0,buf=null,srcN=null,ratio=0,W=720,H=1280;
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const gc=()=>ctx||(ctx=new (window.AudioContext||window.webkitAudioContext)());
+function setup(){if(vSrc)return;const c=gc();vSrc=c.createMediaElementSource(v);vGain=c.createGain();sGain=c.createGain();dest=c.createMediaStreamDestination();
+ vSrc.connect(vGain);vGain.connect(c.destination);vGain.connect(dest);sGain.connect(c.destination);sGain.connect(dest);gains()}
+function gains(){if(!vGain)return;vGain.gain.value=$('v1').value/100;sGain.gain.value=$('v2').value/100}
+// Tamaño
+const RATIOS=[['Original',0],['9:16',9/16],['1:1',1],['4:5',.8],['16:9',16/9]];
+RATIOS.forEach(([n,r],i)=>{const b=document.createElement('button');b.className='chip'+(i?'':' on');b.textContent=n;b.onclick=()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');ratio=r;size();draw()};$('ratios').appendChild(b)});
+function size(){const vr=(v.videoWidth||16)/(v.videoHeight||9),r=ratio||vr;if(r>=1){W=Math.min(1280,v.videoWidth||1280);H=Math.round(W/r)}else{H=Math.min(1280,v.videoHeight||1280);W=Math.round(H*r)}W-=W%2;H-=H%2;cv.width=W;cv.height=H}
+function draw(){if(!v.videoWidth)return;const z=$('zoom').value/100,vw=v.videoWidth,vh=v.videoHeight,s=Math.max(W/vw,H/vh)*z,dw=vw*s,dh=vh*s,mx=(dw-W)/2,my=(dh-H)/2;
+ g.fillStyle='#000';g.fillRect(0,0,W,H);g.drawImage(v,-mx-$('px').value/100*mx,-my-$('py').value/100*my,dw,dh)}
+['zoom','px','py'].forEach(i=>$(i).oninput=()=>{$('zt').textContent=$('zoom').value+'%';draw()});
+let raf;(function loop(){if(!v.paused)draw();$('cur').textContent=fmt(v.currentTime||0);if(dur){const q=v.currentTime/dur*1000;$('ph').style.left=q/10+'%';if(document.activeElement!==$('scrub'))$('scrub').value=q}raf=requestAnimationFrame(loop)})();
+// Cargar
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;$('perr').textContent='Cargando video…';v.onerror=()=>{$('perr').textContent='No se pudo abrir ese video en esta app.'};url&&URL.revokeObjectURL(url);url=URL.createObjectURL(f);v.src=url;
+ v.onloadedmetadata=()=>{dur=v.duration;$('dur').textContent='Total '+fmt(dur);$('a').value=0;$('b').value=1000;size();trimUI();v.currentTime=.05;$('pick').classList.add('hide');$('editor').classList.remove('hide');$('bar').classList.remove('hide')};
+ v.onseeked=draw};
+$('change').onclick=()=>{v.pause();stopS();$('editor').classList.add('hide');$('bar').classList.add('hide');$('pick').classList.remove('hide');$('file').value=''};
+// Recorte video
+const rng=()=>[$('a').value/1000*dur,$('b').value/1000*dur];
+function trimUI(){ready=null;$('send').textContent='📲 Compartir en WhatsApp';const a=+$('a').value,b=+$('b').value;$('sel').style.left=a/10+'%';$('sel').style.width=(b-a)/10+'%';$('ha').style.left=a/10+'%';$('hb').style.left=b/10+'%';const[s,e]=rng();$('ta').textContent='Inicio '+fmt(s);$('tb').textContent='Fin '+fmt(e)+' · '+(e-s).toFixed(1)+'s'}
+const tl=$('tl');let drag=null;
+function mv(e){const r=tl.getBoundingClientRect();let p=Math.max(0,Math.min(1000,Math.round((e.clientX-r.left)/r.width*1000)));const a=+$('a').value,b=+$('b').value;p=drag==='a'?Math.min(p,b-10):Math.max(p,a+10);$(drag).value=p;trimUI();v.pause();v.currentTime=p/1000*dur}
+tl.onpointerdown=e=>{const r=tl.getBoundingClientRect(),p=(e.clientX-r.left)/r.width*1000;drag=Math.abs(p-$('a').value)<=Math.abs(p-$('b').value)?'a':'b';tl.setPointerCapture(e.pointerId);mv(e)};
+tl.onpointermove=e=>{if(drag)mv(e)};tl.onpointerup=tl.onpointercancel=()=>{drag=null};
+$('cutA').onclick=()=>{const p=Math.round(v.currentTime/dur*1000);$('a').value=Math.min(p,+$('b').value-10);trimUI()};
+$('cutB').onclick=()=>{const p=Math.round(v.currentTime/dur*1000);$('b').value=Math.max(p,+$('a').value+10);trimUI()};
+$('rst').onclick=()=>{$('a').value=0;$('b').value=1000;trimUI()};
+$('scrub').oninput=()=>{v.pause();v.currentTime=$('scrub').value/1000*dur};
+
+// Sonidos
+function mk(d,fn){const b=gc().createBuffer(1,44100*d|0,44100),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=fn(i/44100,d);return b}
+const P=2*Math.PI;
+const SO=[{n:'Ninguno',e:'🔇'},
+{n:'Bocina',e:'📯',b:()=>mk(1.2,(t,d)=>Math.sign(Math.sin(P*220*t))*.35*Math.min(1,(d-t)*5))},
+{n:'Sirena',e:'🚨',b:()=>mk(2,t=>.4*Math.sin(P*(700+300*Math.sin(P*1.5*t))*t))},
+{n:'Tambor',e:'🥁',b:()=>mk(1.4,t=>{let o=0;for(let h=0;h<4;h++){const u=t-h*.3;if(u>=0)o+=Math.sin(P*(120-60*u)*u)*Math.exp(-u*9)}return o*.8})},
+{n:'Campana',e:'🔔',b:()=>mk(2.2,t=>.4*Math.exp(-t*2.2)*(Math.sin(P*880*t)+.5*Math.sin(P*1320*t)))},
+{n:'Láser',e:'⚡',b:()=>mk(.7,t=>.5*Math.sin(P*(1800*Math.exp(-t*5)+150)*t)*Math.exp(-t*2))},
+{n:'Suspenso',e:'😱',b:()=>mk(3,(t,d)=>.4*Math.sin(P*(80+60*t/d)*t)*(t/d)+.1*(Math.random()-.5)*(t/d))},
+{n:'Victoria',e:'🏆',b:()=>mk(1.6,t=>{let o=0;[523,659,784,1047].forEach((f,i)=>{const u=t-i*.15;if(u>=0)o+=Math.sin(P*f*u)*Math.exp(-u*2.5)*.25});return o})}];
+SO.forEach((s,i)=>{const b=document.createElement('button');b.className='snd'+(i?'':' on');b.innerHTML='<i>'+s.e+'</i>'+s.n;b.onclick=()=>{
+ document.querySelectorAll('.snd').forEach(x=>x.classList.remove('on'));b.classList.add('on');setup();setBuf(s.b?s.b():null);playS()};$('sounds').appendChild(b)});
+$('aud').onchange=async e=>{const f=e.target.files[0];if(!f)return;setup();try{setBuf(await gc().decodeAudioData(await f.arrayBuffer()));document.querySelectorAll('.snd').forEach(x=>x.classList.remove('on'));playS()}catch(x){$('msg').textContent='No pude leer ese audio.'}};
+function setBuf(b){buf=b;$('audioEd').classList.toggle('hide',!b);$('sa').value=0;$('sb').value=1000;if(b){waveDraw();sUI()}}
+function waveDraw(){const w=$('w');w.width=600;w.height=128;const x=w.getContext('2d'),d=buf.getChannelData(0),st=Math.floor(d.length/600);x.clearRect(0,0,600,128);x.fillStyle='#25d366';
+ for(let i=0;i<600;i++){let m=0;for(let j=0;j<st;j+=8)m=Math.max(m,Math.abs(d[i*st+j]||0));const h=Math.max(2,m*120);x.fillRect(i,64-h/2,1,h)}}
+const sr=()=>[$('sa').value/1000*buf.duration,$('sb').value/1000*buf.duration];
+function sUI(){const a=+$('sa').value,b=+$('sb').value;$('ssel').style.left=a/10+'%';$('ssel').style.width=(b-a)/10+'%';$('d1').style.width=a/10+'%';$('d2').style.width=(1000-b)/10+'%';const[s,e]=sr();$('st').textContent=fmt(s)+' → '+fmt(e)+' ('+(e-s).toFixed(1)+'s)'}
+$('sa').oninput=()=>{if(+$('sa').value>+$('sb').value-10)$('sa').value=+$('sb').value-10;sUI()};
+$('sb').oninput=()=>{if(+$('sb').value<+$('sa').value+10)$('sb').value=+$('sa').value+10;sUI()};
+$('tryS').onclick=()=>{setup();gc().resume();playS()};
+function playS(){stopS();if(!buf)return;gc().resume();const[s,e]=sr();srcN=gc().createBufferSource();srcN.buffer=buf;if($('loop').checked){srcN.loop=true;srcN.loopStart=s;srcN.loopEnd=e;srcN.start(0,s)}else srcN.start(0,s,e-s);srcN.connect(sGain)}
+function stopS(){try{srcN&&srcN.stop()}catch(e){}srcN=null}
+$('v1').oninput=()=>{$('v1t').textContent=$('v1').value+'%';gains()};$('v2').oninput=()=>{$('v2t').textContent=$('v2').value+'%';gains()};
+// Reproducir
+let wt;$('play').onclick=()=>{setup();gc().resume();const[s,e]=rng();v.currentTime=s;v.play();playS();clearInterval(wt);wt=setInterval(()=>{if(v.currentTime>=e||v.paused){v.pause();stopS();clearInterval(wt)}},60)};
+// Exportar y compartir
+async function nativeShare(f){const C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform()){const rd=await new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result.split(',')[1]);x.readAsDataURL(f)});const w=await C.Plugins.Filesystem.writeFile({path:f.name,data:rd,directory:'CACHE'});await C.Plugins.Share.share({files:[w.uri],dialogTitle:'Enviar por WhatsApp'});return}await navigator.share({files:[f]})}
+async function upl(f){const fd=new FormData();fd.append('file',f);const r=await fetch('https://tmpfiles.org/api/v1/upload',{method:'POST',body:fd});const j=await r.json();return j.data.url.replace('http://','https://').replace('tmpfiles.org/','tmpfiles.org/dl/')}
+let ready=null;$('send').onclick=async()=>{if(ready){const f0=ready;try{await nativeShare(f0);ready=null;$('send').textContent='📲 Compartir en WhatsApp'}catch(err){if(err.name!=='AbortError'){try{const d=await claude.use('downloads');if(!d)throw 0;await d.save({filename:f0.name,data:f0});$('msg').textContent='Video guardado. Ábrelo en tu galería y envíalo por WhatsApp.'}catch(e2){try{$('msg').textContent='Subiendo video…';const u=await upl(f0);const n=($('num').value||'').replace(/\D/g,'');const tx=encodeURIComponent('🎬 Mira mi video con audio (dura 1 hora): '+u);location.href='whatsapp://send?'+(n?'phone='+n+'&':'')+'text='+tx;setTimeout(()=>{if(!document.hidden)window.open('https://wa.me/'+n+'?text='+tx,'_blank')},1800);$('msg').textContent='Listo: se abrió WhatsApp con el enlace.'}catch(e3){$('msg').textContent='No pude subirlo: '+e3.message}}}}return}setup();await gc().resume();const[s,e]=rng(),len=e-s;if(len<.5)return;const b=$('send');b.disabled=true;b.textContent='Creando video…';$('prog').style.display='block';
+ try{const stream=new MediaStream([...cv.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);
+ const mt=['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+ const rec=new MediaRecorder(stream,mt?{mimeType:mt,videoBitsPerSecond:4e6}:undefined),ch=[];rec.ondataavailable=x=>x.data.size&&ch.push(x.data);const done=new Promise(r=>rec.onstop=r);
+ v.pause();v.currentTime=s;await new Promise(r=>{v.onseeked=()=>{v.onseeked=draw;r()};setTimeout(r,500)});
+ rec.start();v.play();playS();
+ await new Promise(res=>{const iv=setInterval(()=>{$('pb').style.width=Math.min(100,(v.currentTime-s)/len*100)+'%';if(v.currentTime>=e||v.ended){clearInterval(iv);res()}},80)});
+ v.pause();stopS();rec.stop();await done;
+ const type=rec.mimeType||mt||'video/webm',f=new File([new Blob(ch,{type})],'clip-sonoro.'+(type.includes('mp4')?'mp4':'webm'),{type});
+ if(1){ready=f;b.disabled=false;b.textContent='📲 Enviar ahora a WhatsApp';$('msg').textContent='Video listo. Toca otra vez para enviarlo.';$('prog').style.display='none';$('pb').style.width='0';return}
+ else{const rd=new FileReader();rd.onload=()=>{const a=document.createElement('a');a.href=rd.result;a.download=f.name;document.body.appendChild(a);a.click();a.remove();$('msg').textContent='Si no se guardó, abre este enlace en Chrome: allí el botón abre WhatsApp directo.'};rd.readAsDataURL(f)}
+ }catch(err){if(err.name!=='AbortError')$('msg').textContent='Error: '+err.message}
+ b.disabled=false;b.textContent='📲 Compartir en WhatsApp';$('prog').style.display='none';$('pb').style.width='0'};
+</script></body></html>
